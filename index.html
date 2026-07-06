@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pocket Red Adventure DX</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Pocket Red Adventure DX">
+      <section class="screen" aria-label="게임 화면">
+        <canvas id="game" width="640" height="576"></canvas>
+
+        <div id="title-screen" class="title-screen">
+          <div>
+            <p class="eyebrow">Vanilla JavaScript</p>
+            <h1>Pocket Red Adventure DX</h1>
+            <p>태초마을에서 시작해 도감을 채우고, 라이벌과 체육관장을 꺾어 배지를 모으세요.</p>
+            <div class="starter-grid">
+              <button data-starter="flamet">FLAMET<br /><small>불꽃 타입</small></button>
+              <button data-starter="sproutle">SPROUTLE<br /><small>풀 타입</small></button>
+              <button data-starter="bubblue">BUBBLUE<br /><small>물 타입</small></button>
+            </div>
+            <button id="continue-save" class="wide-button">저장된 모험 이어하기</button>
+          </div>
+        </div>
+
+        <div id="message-box" class="message-box hidden" aria-live="polite">
+          <p id="message-text"></p>
+          <small>Space / Enter / Z</small>
+        </div>
+
+        <div id="area-banner" class="area-banner hidden"></div>
+        <div id="screen-flash" class="screen-flash hidden"></div>
+
+        <div id="shop" class="shop hidden" aria-live="polite">
+          <div class="shop-window">
+            <div class="panel-title">
+              <h2>태초 상점</h2>
+              <button id="shop-close" type="button">닫기</button>
+            </div>
+            <p>필요한 물건을 고르세요.</p>
+            <div id="shop-items" class="shop-items"></div>
+          </div>
+        </div>
+
+        <div id="battle" class="battle hidden" aria-live="polite">
+          <div class="battle-stage">
+            <div class="enemy-panel">
+              <div class="name-row">
+                <strong id="enemy-name">WILD MON</strong>
+                <span id="enemy-level">Lv5</span>
+              </div>
+              <div class="hp-track"><span id="enemy-hp"></span></div>
+              <small id="enemy-status">야생</small>
+            </div>
+
+            <div class="enemy-sprite" id="enemy-sprite"></div>
+            <div class="hero-sprite" id="hero-sprite"></div>
+
+            <div class="hero-panel">
+              <div class="name-row">
+                <strong id="hero-name">FLAMET</strong>
+                <span id="hero-level">Lv5</span>
+              </div>
+              <div class="hp-track"><span id="hero-hp"></span></div>
+              <small><span id="hero-hp-text">34/34</span> HP</small>
+              <div class="xp-track"><span id="hero-xp"></span></div>
+            </div>
+          </div>
+
+          <div class="dialog">
+            <div class="battle-copy">
+              <p id="battle-text">전투가 시작됐다!</p>
+              <div id="battle-log" class="battle-log"></div>
+            </div>
+            <div id="battle-actions" class="battle-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="hud" aria-label="게임 상태">
+        <header>
+          <p class="eyebrow">Adventure DX</p>
+          <h1>Pocket Red</h1>
+          <p id="status">스타터를 고르면 모험이 시작됩니다.</p>
+        </header>
+
+        <section class="panel world-panel">
+          <div class="panel-title">
+            <h2>필드</h2>
+            <span id="clock">아침 06:00</span>
+          </div>
+          <canvas id="minimap" width="160" height="144" aria-label="미니맵"></canvas>
+          <div class="meter-row">
+            <span id="area-name">태초마을</span>
+            <span id="weather">맑음</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>파트너</h2>
+            <span id="party-type">-</span>
+          </div>
+          <div class="meter-row">
+            <span id="party-name">-</span>
+            <span id="party-hp">-</span>
+          </div>
+          <div class="hp-track compact"><span id="party-hp-bar"></span></div>
+          <div class="meter-row">
+            <span>경험치</span>
+            <span id="party-xp-text">-</span>
+          </div>
+          <div class="xp-track compact"><span id="party-xp-bar"></span></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>퀘스트</h2>
+            <span id="quest-progress">0%</span>
+          </div>
+          <ol id="quest-list"></ol>
+        </section>
+
+        <section class="panel two-col">
+          <div>
+            <h2>가방</h2>
+            <ul>
+              <li>돈 <strong id="bag-money">0</strong>원</li>
+              <li>상처약 <strong id="bag-potions">0</strong></li>
+              <li>몬볼 <strong id="bag-balls">0</strong></li>
+              <li>해독제 <strong id="bag-antidotes">0</strong></li>
+              <li>배지 <strong id="bag-badges">0</strong></li>
+            </ul>
+          </div>
+          <div>
+            <h2>도감</h2>
+            <p><strong id="dex-count">0</strong>/<span id="dex-total">0</span> 발견</p>
+            <p><strong id="caught-count">0</strong> 포획</p>
+            <p><strong id="step-count">0</strong> 걸음</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>잡은 몬스터</h2>
+          <div id="caught-list" class="caught-list">아직 없습니다.</div>
+        </section>
+
+        <section class="panel">
+          <h2>조작</h2>
+          <ul>
+            <li>이동: 방향키 / WASD</li>
+            <li>확인: Space / Enter / Z</li>
+            <li>자동 저장, R: 전체 초기화</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
